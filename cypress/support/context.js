@@ -4,6 +4,7 @@ export const ctx = (globalThis.__qaCtx = globalThis.__qaCtx || {
   adminToken: null,   // Admin JWT (obtained through the API - a precondition, not a login test)
   adminSession: null, // what the Admin App keeps in localStorage after login
   clientToken: null,  // Client JWT
+  clientSession: null, // what the Client App keeps in localStorage after login
   ids: {},            // category / plant name -> id, used for {Name} placeholders
   response: null,     // last API response
 });
@@ -12,6 +13,7 @@ export function resetContext() {
   ctx.adminToken = null;
   ctx.adminSession = null;
   ctx.clientToken = null;
+  ctx.clientSession = null;
   ctx.ids = {};
   ctx.response = null;
 }

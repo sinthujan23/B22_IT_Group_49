@@ -1,7 +1,13 @@
-import { Before, Given } from "@badeball/cypress-cucumber-preprocessor";
+import { After, Before, Given } from "@badeball/cypress-cucumber-preprocessor";
 import { ctx, resetContext } from "../context";
 
 Before(() => resetContext());
+
+// TC_S3_API_014 deactivates the default Client account; switch it back on so other tests can use it.
+After({ tags: "@TC_S3_API_014" }, () => {
+  cy.getAdminToken();
+  cy.ensureActiveClient("user");
+});
 
 // ---------- preconditions (tokens are obtained through the API; login is not under test) ----------
 
@@ -38,4 +44,28 @@ Given("no category with ID {int} exists", (id) => {
 
 Given("the sub-category {string} has exactly 1 plant {string}", (sub, plant) => {
   cy.setOnlyPlant(plant, sub);
+});
+
+// ---------- users ----------
+
+Given("the username {string} and email {string} are not registered", (username, email) => {
+  cy.deleteUsers([username], [email]);
+});
+
+Given("the email {string} is not registered", (email) => {
+  cy.deleteUsers([], [email]);
+});
+
+Given("the client {string} exists and is Active", (username) => {
+  cy.then(() => cy.ensureActiveClient(username));
+});
+
+Given("the clients {string}, {string} and {string} exist", (a, b, c) => {
+  cy.then(() => [a, b, c].forEach((u) => cy.ensureActiveClient(u)));
+});
+
+Given("the Client {string} is logged in to the Client App with password {string}", (username, password) => {
+  cy.getAdminToken();
+  cy.ensureActiveClient(username);
+  cy.getClientToken(username, password);
 });

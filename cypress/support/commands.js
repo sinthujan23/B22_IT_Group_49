@@ -27,7 +27,18 @@ Cypress.Commands.add("getAdminToken", () => {
 Cypress.Commands.add("getClientToken", (username, password) => {
   return cy.api("POST", "/api/client/public/auth/login", { username, password }).then((res) => {
     expect(res.status, "client token request").to.eq(200);
-    ctx.clientToken = res.body.data.token;
+    const d = res.body.data;
+    ctx.clientToken = d.token;
+    ctx.clientSession = { token: d.token, expiresAt: d.expiresAt, username: d.user.username, fullName: d.user.fullName };
+  });
+});
+
+/** Opens a Client App page with the Client already logged in (session put in localStorage before the page loads). */
+Cypress.Commands.add("visitAsClient", (path) => {
+  return cy.visit(path, {
+    onBeforeLoad(win) {
+      win.localStorage.setItem("qa.client.session", JSON.stringify(ctx.clientSession));
+    },
   });
 });
 
@@ -113,5 +124,48 @@ Cypress.Commands.add("setOnlyPlant", (plantName, subName) => {
   admin("POST", "/api/admin/plants", { name: plantName, categoryId: subId, price: 12.5, quantity: 5 }).then((res) => {
     expect(res.status, `create plant ${plantName}`).to.eq(201);
     ctx.ids[plantName] = res.body.data.id;
+  });
+});
+
+// ---------- user test data helpers ----------
+
+/** Removes test accounts so a registration test can run again (no delete API exists; see cypress.config.js). */
+Cypress.Commands.add("deleteUsers", (usernames, emails = []) => {
+  return cy.task("deleteUsers", { usernames, emails });
+});
+
+/** The Client account with exactly this username (case-insensitive), or null. */
+Cypress.Commands.add("findUser", (username) => {
+  // null, not undefined: a cy.then() that returns undefined passes the previous subject on instead.
+  return admin("GET", `/api/admin/users?search=${encodeURIComponent(username)}&size=100`).then(
+    (res) => res.body.data.content.find((u) => u.username.toLowerCase() === username.toLowerCase()) || null
+  );
+});
+
+/**
+ * Makes sure a Client account exists and is Active, and remembers its id as {username}.
+ * A missing account is registered through the public API with simple test data.
+ */
+Cypress.Commands.add("ensureActiveClient", (username) => {
+  cy.findUser(username).then((found) => {
+    if (found) return found;
+    const name = username.replace(/_/g, "");
+    return cy
+      .api("POST", "/api/client/public/auth/register", {
+        fullName: `Test ${name}`,
+        email: `${name}@test.com`,
+        username,
+        password: "Test@1234",
+        confirmPassword: "Test@1234",
+      })
+      .then((res) => {
+        expect(res.status, `register ${username}`).to.eq(201);
+        return res.body.data;
+      });
+  }).then((user) => {
+    ctx.ids[username] = user.id;
+    if (user.status !== "ACTIVE") {
+      admin("PATCH", `/api/admin/users/${user.id}/activate`).its("status").should("eq", 200);
+    }
   });
 });

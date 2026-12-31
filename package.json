@@ -5,8 +5,11 @@
   "scripts": {
     "test": "cypress run --browser chrome",
     "test:open": "cypress open",
+    "test:section3": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*.feature\"",
     "test:categories": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/categories/*.feature\"",
-    "test:section3": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*.feature\""
+    "test:users": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/users/*.feature\"",
+    "test:registration": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/registration/*.feature\"",
+    "test:dashboard": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/dashboard/*.feature\""
   },
   "author": "225063F",
   "license": "UNLICENSED",
@@ -15,7 +18,8 @@
     "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
     "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
     "cypress": "^16.7.0",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "mysql2": "^3.27.0"
   },
   "cypress-cucumber-preprocessor": {
     "stepDefinitions": [

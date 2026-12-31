@@ -2,7 +2,7 @@ import { When, Then } from "@badeball/cypress-cucumber-preprocessor";
 import { ctx, resolve } from "../context";
 
 // Tokens and ids are read inside cy.then(), i.e. when this step actually runs (after earlier steps finished).
-const tokenFor = (who) => (who === "Client" ? ctx.clientToken : ctx.adminToken);
+const tokenFor = (who) => (who === "Client" ? ctx.clientToken : who === "Guest" ? null : ctx.adminToken);
 const send = (method, path, body, who) =>
   cy.then(() =>
     cy.api(method, resolve(path), body === undefined ? undefined : JSON.parse(resolve(body)), tokenFor(who)).then((res) => {
@@ -15,6 +15,8 @@ const send = (method, path, body, who) =>
 When("the Admin sends {string} to {string}", (method, path) => send(method, path, undefined, "Admin"));
 When("the Admin sends {string} to {string} with body:", (method, path, body) => send(method, path, body, "Admin"));
 When("the Client sends {string} to {string} with body:", (method, path, body) => send(method, path, body, "Client"));
+When("the Client sends {string} to {string} with its old token", (method, path) => send(method, path, undefined, "Client"));
+When("a Guest sends {string} to {string} with body:", (method, path, body) => send(method, path, body, "Guest"));
 
 // ---------- response checks ----------
 
@@ -39,6 +41,35 @@ Then("the response data matches:", (json) => {
 
 Then("the response data has a numeric {string}", (field) => {
   expect(ctx.response.body.data[field], `data.${field}`).to.be.a("number");
+});
+
+Then("the response data {string} is a UTC timestamp", (field) => {
+  const value = ctx.response.body.data[field];
+  expect(value, `data.${field}`).to.be.a("string").and.match(/Z$/);
+  expect(Number.isNaN(Date.parse(value)), `data.${field} is a valid date`).to.eq(false);
+});
+
+Then("the response data does not contain a password", () => {
+  const keys = Object.keys(ctx.response.body.data).map((k) => k.toLowerCase());
+  expect(keys.filter((k) => k.includes("password")), "password fields in data").to.be.empty;
+});
+
+Then("the response has no data", () => {
+  expect(ctx.response.body.data, "data").to.be.oneOf([undefined, null]);
+});
+
+// ---------- paged lists ----------
+
+Then("the response list has {int} element(s)", (count) => {
+  expect(ctx.response.body.data.totalElements, "totalElements").to.eq(count);
+  expect(ctx.response.body.data.content, "content").to.have.length(count);
+});
+
+/** The first item of data.content must match every field given. */
+Then("the first listed item matches:", (json) => {
+  const expected = JSON.parse(resolve(json));
+  const item = ctx.response.body.data.content[0];
+  Object.entries(expected).forEach(([k, v]) => expect(item[k], `content[0].${k}`).to.deep.eq(v));
 });
 
 // ---------- follow-up checks through the API ----------
