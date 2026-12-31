@@ -1,0 +1,30 @@
+{
+  "name": "is4600-section3-automation",
+  "version": "1.0.0",
+  "description": "IS4600 Task - Section 3 (225063F) test automation with Cucumber + Cypress for the QA Training App",
+  "scripts": {
+    "test": "cypress run --browser chrome",
+    "test:open": "cypress open",
+    "test:categories": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/categories/*.feature\"",
+    "test:section3": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*.feature\""
+  },
+  "author": "225063F",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "cypress": "^16.7.0",
+    "esbuild": "^0.28.2"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": [
+      "cypress/support/step_definitions/**/*.js"
+    ],
+    "html": {
+      "enabled": true,
+      "output": "reports/cucumber-report.html"
+    }
+  },
+  "private": true
+}
