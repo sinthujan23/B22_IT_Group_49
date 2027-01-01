@@ -1,6 +1,12 @@
 const { defineConfig } = require("cypress");
 const createBundler = require("@bahmutov/cypress-esbuild-preprocessor");
-const { addCucumberPreprocessorPlugin } = require("@badeball/cypress-cucumber-preprocessor");
+const {
+  addCucumberPreprocessorPlugin,
+  afterScreenshotHandler,
+  afterSpecHandler,
+  afterRunHandler,
+} = require("@badeball/cypress-cucumber-preprocessor");
+const { allureCypress } = require("allure-cypress/reporter");
 const { createEsbuildPlugin } = require("@badeball/cypress-cucumber-preprocessor/esbuild");
 const mysql = require("mysql2/promise");
 
@@ -47,7 +53,41 @@ module.exports = defineConfig({
     video: false,
     screenshotOnRunFailure: true,
     async setupNodeEvents(on, config) {
-      await addCucumberPreprocessorPlugin(on, config);
+      // Cypress keeps only ONE handler per event, and both the Cucumber preprocessor and Allure listen to
+      // after:screenshot, after:spec and after:run. So the Cucumber plugin is told to skip those three, Allure
+      // registers its handlers through a wrapper that holds them back, and the handlers below call both.
+      await addCucumberPreprocessorPlugin(on, config, {
+        omitAfterScreenshotHandler: true,
+        omitAfterSpecHandler: true,
+        omitAfterRunHandler: true,
+      });
+      const shared = ["after:screenshot", "after:spec", "after:run"];
+      const allure = allureCypress(
+        (event, handler) => (shared.includes(event) ? undefined : on(event, handler)),
+        config,
+        {
+          resultsDir: "allure-results",
+          environmentInfo: {
+            Tester: "225063F",
+            "Base URL": config.baseUrl,
+            Node: process.version,
+          },
+        }
+      );
+      on("after:screenshot", async (details) => {
+        const result = await afterScreenshotHandler(config, details);
+        allure.onAfterScreenshot(result);
+        return result;
+      });
+      on("after:spec", async (spec, results) => {
+        await afterSpecHandler(config, spec, results);
+        allure.onAfterSpec(spec, results);
+      });
+      on("after:run", async (results) => {
+        await afterRunHandler(config, results);
+        allure.onAfterRun(results);
+      });
+
       on("file:preprocessor", createBundler({ plugins: [createEsbuildPlugin(config)] }));
       on("task", { deleteUsers });
       return config;

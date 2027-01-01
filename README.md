@@ -36,6 +36,22 @@ npx cypress run --env tags="@TC_S3_UI_003"   # run one test case by its ID
 ```
 The HTML report is written to `reports/cucumber-report.html`.
 
+## Allure Report
+Every run also writes raw results to `allure-results/`, which Allure turns into an interactive report
+(overview, results by feature and by UI/API, every Given/When/Then step with its Cypress commands, screenshots of
+failures, environment). The Allure CLI is installed with `npm install`, and the current Allure 3 CLI does not need Java.
+```bash
+npm run test:allure         # clear old results, run the Section 3 features, build the report
+npm run allure:open         # open the report in the browser
+npm run allure:generate     # rebuild allure-report/ from the results of the last run
+npm run allure:clean        # delete allure-results/ and allure-report/
+```
+`test:allure` builds the report even when some tests fail. Results from separate runs add up until you run
+`allure:clean` (the `test:allure` script does that first).
+Scenarios are labelled from their tags in `cypress/support/step_definitions/allure_hooks.js`:
+epic *Section 3*, feature = module, story = UI/API tests, owner = tester, test case ID = `@TC_...`.
+Report settings (name, grouping) are in `allurerc.mjs`.
+
 ## Project structure
 ```
 cypress/
@@ -55,8 +71,9 @@ cypress/
   support/
     commands.js                  API helpers, test-data setup/cleanup, visitAsAdmin / visitAsClient
     context.js                   data shared between the steps of a scenario
-    step_definitions/            JavaScript behind the Gherkin steps
-cypress.config.js                base URL, Cucumber + esbuild setup, deleteUsers database task
+    step_definitions/            JavaScript behind the Gherkin steps (allure_hooks.js: Allure labels)
+cypress.config.js                base URL, Cucumber + esbuild + Allure setup, deleteUsers database task
+allurerc.mjs                     Allure Report settings
 ```
 
 ## How the tests are written
