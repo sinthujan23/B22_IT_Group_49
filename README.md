@@ -11,7 +11,7 @@ Each section is automated on its own branch and merged into `main` when it is fi
 | Branch | Section | Owner | Status |
 |---|---|---|---|
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
-| `section3/225105M-automation` | Section 3 | 225105M | Merged into `main` |
+| `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
 | `section1/<index>-automation` | Section 1 | – | – |
 | `section2/<index>-automation` | Section 2 | – | – |
 
