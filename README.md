@@ -39,6 +39,7 @@ Each section adds its own part below, in the same layout: members, test cases, r
 
 ### Failing tests (defects found in Task 3)
 These 4 tests fail because the app has a defect. The manual test run had the same results.
+Each one is tagged with its defect ID (for example `@BUG-03`).
 
 | Test case | What goes wrong | Defect |
 |---|---|---|

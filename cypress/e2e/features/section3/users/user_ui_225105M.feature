@@ -23,7 +23,7 @@ Feature: User Management - UI (SRS 6.6)
     Then no user rows are shown and "No users found" is displayed
     And the list summary is empty
 
-  @TC_S3_UI_018
+  @TC_S3_UI_018 @BUG-03
   Scenario: TC_S3_UI_018 - Logged-in Client is logged out when Admin deactivates the account
     Given the client "sess_225105" with password "Sess@22510" is registered and Active
     And the Client "sess_225105" is logged in to the Client App with password "Sess@22510"
@@ -52,7 +52,7 @@ Feature: User Management - UI (SRS 6.6)
     And no Edit, Delete or Reset Password option is shown
     And the admin account is not listed
 
-  @TC_S3_UI_023
+  @TC_S3_UI_023 @BUG-01
   Scenario: TC_S3_UI_023 - Cancel the Deactivate confirmation prompt
     Given the client "user" exists and is Active
     And status change requests are recorded

@@ -33,7 +33,7 @@ npm run test:registration   # Registration only
 npm run test:dashboard      # Dashboard only
 npm run test:225105M        # only the test cases of 225105M
 npm run test:open           # open the Cypress window and watch the tests run
-npx cypress run --env tags="@TC_S3_UI_003"   # run one test case by its ID
+npx cypress run --expose tags="@TC_S3_UI_003"   # run one test case by its ID
 ```
 The HTML report is written to `reports/cucumber-report.html`.
 
@@ -131,5 +131,9 @@ The 4 failing scenarios fail because of defects found in Task 3, the same result
 | TC_S3_UI_018 | Client session for the newly registered `sess_225105`: login returns 404 "User not found" (manual status: Blocked) | BUG-03 |
 | TC_S3_UI_023 | After Cancel in the "Deactivate user" dialog, `PATCH /api/admin/users/{id}/deactivate` is still sent | BUG-01 |
 | TC_S3_UI_030 | Dashboard Low stock differs from the number of "Low" badges on the Plants page (quantity 5 also gets the badge) | EXTRA-02 |
+
+Each of these scenarios is tagged with its defect ID (`@BUG-01`, `@BUG-03`, `@EXTRA-02`), so the Allure Report
+shows the defect next to the failure. Run the tests of one defect with, for example,
+`npx cypress run --expose tags="@BUG-03" --spec "cypress/e2e/features/section3/users/*.feature"`.
 
 TC_S3_UI_023 deactivates the default `user` account because of BUG-01; a hook activates it again afterwards.

@@ -71,7 +71,7 @@ Feature: User Management - API (SRS 6.6)
     When the Admin sends "GET" to "/api/admin/dashboard/summary"
     Then the response status is 200
 
-  @TC_S3_API_026
+  @TC_S3_API_026 @BUG-03
   Scenario: TC_S3_API_026 - Token issued before deactivation stays invalid after reactivation
     Given the client "tokn225105" with password "Tokn@22510" is registered and Active
     And a Client token has been obtained for "tokn225105" with password "Tokn@22510"

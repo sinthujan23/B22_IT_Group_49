@@ -11,7 +11,7 @@ Feature: Admin Dashboard - UI counts (SRS 6.2)
   Background:
     Given the Admin is logged in to the Admin App
 
-  @TC_S3_UI_030
+  @TC_S3_UI_030 @EXTRA-02
   Scenario: TC_S3_UI_030 - Dashboard counts match the list pages
     Given the sub-category "DashStock" exists under "Balcony"
     And the plant "Stock Zero" in "DashStock" has quantity 0
