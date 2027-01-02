@@ -108,12 +108,12 @@ They fail at the step where the defect shows:
 | TC_S1_UI_018 | After buying 2 on the Buy Plant page, Available Stock still shows 6 (expected 4) | BUG-002 |
 | TC_S1_UI_021 | Quantity 0 shows "Quantity must be at least 1" instead of "Quantity must be greater than 0" | BUG-003 |
 | TC_S1_API_026 | Client A's My Purchases list includes a purchase made by Client B | BUG-001 |
-| TC_S1_API_029 | The stock is not reduced by the purchase (5, expected 3), before the Admin delete is reached | BUG-002 |
+| TC_S1_API_029 | The purchase does not reduce the stock, but the Admin delete still adds the 2 back, so the stock ends at 5 (expected 3). Fails at the last step, after the delete | BUG-002 |
 | TC_S1_API_030 | After buying the entire remaining stock, availableStock is 1 (expected 0) | BUG-002 |
 | TC_S1_UI_027 | The newly registered Client cannot log in: login returns 404 "User not found" (manual status: Blocked) | BUG-03 (Section 3 report) |
 | TC_S1_UI_028 | The purchase time is shown in UTC (04:01) instead of Sri Lanka time (09:31) | BUG-005 (225096H's report) |
 
-Each of these scenarios is tagged with its defect (`@BUG-001`, `@BUG-002`, `@BUG-003`,
+Each of these scenarios is tagged with its defect (`@BUG-001`, `@BUG-002`, `@BUG-003`, `@BUG-03`, `@BUG-005`, plus the descriptive tags
 `@DEFECT-registered-client-cannot-login`, `@DEFECT-purchase-time-in-UTC`), so the Allure Report shows the
 defect next to the failure. Run the tests of one defect with, for example,
 `npx cypress run --expose tags="@BUG-002" --spec "cypress/e2e/features/section1/**/*.feature"`.
