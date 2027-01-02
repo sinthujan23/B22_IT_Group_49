@@ -18,7 +18,7 @@ Feature: My Purchases page (Client App)
     Then My Purchases is shown
     And a row for "Tulip" is shown
 
-  @TC_S1_UI_027 @BUG-001 @DEFECT-registered-client-cannot-login
+  @TC_S1_UI_027 @BUG-001 @BUG-03 @DEFECT-registered-client-cannot-login
   Scenario: TC_S1_UI_027 My Purchases empty-state message
     # A Client with no purchases is needed, so a new Client is registered for each run.
     Given a newly registered Client has logged in
@@ -26,7 +26,7 @@ Feature: My Purchases page (Client App)
     Then the empty message "You have not made any purchases yet." is shown with a "Browse plants" button
     And no purchase rows are shown
 
-  @TC_S1_UI_028 @DEFECT-purchase-time-in-UTC
+  @TC_S1_UI_028 @BUG-005 @DEFECT-purchase-time-in-UTC
   Scenario: TC_S1_UI_028 My Purchases columns and no edit or cancel actions
     Given Client A is logged in
     And a plant "Rose" with price 12.50 and stock 20 exists
