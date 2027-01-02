@@ -12,8 +12,8 @@ const FEATURES = {
   Dashboard: "Dashboard",
 };
 
-// Section 1 scenarios (tag @section1) are labelled by section1_allure_hooks_224164H.js instead.
-Before({ tags: "not @section1" }, ({ pickle }) => {
+// Section 1 and 2 scenarios (tags @section1, @section2) are labelled by their own section*_allure_hooks files instead.
+Before({ tags: "not @section1 and not @section2" }, ({ pickle }) => {
   const tags = pickle.tags.map((t) => t.name.replace(/^@/, ""));
   const layer = tags.includes("UI") ? "UI" : tags.includes("API") ? "API" : null;
   const featureTag = tags.find((t) => t in FEATURES);
