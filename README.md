@@ -12,7 +12,7 @@ Each section is automated on its own branch and merged into `main` when it is fi
 |---|---|---|---|
 | `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Merged into `main` |
 | `section1/<index>-automation` | Section 1 – Sales | 225096H | – |
-| `section2/224158T-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | 224158T | Pull request to `main` |
+| `section2/224158T-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | 224158T | Merged into `main` |
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
 | `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
 
