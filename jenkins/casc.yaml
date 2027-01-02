@@ -34,11 +34,7 @@ tool:
   allure:
     installations:
       - name: "allure"
-        properties:
-          - installSource:
-              installers:
-                - allureCommandlineInstaller:
-                    id: "2.46.2"
+        home: "${ALLURE_HOME}"   # downloaded by jenkins/start-jenkins.sh
 
 jobs:
   - script: >
