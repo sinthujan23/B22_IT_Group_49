@@ -1,0 +1,8 @@
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+reports/
+.DS_Store
+allure-results/
+allure-report/

@@ -1,0 +1,41 @@
+{
+  "name": "is4600-section3-automation",
+  "version": "1.0.0",
+  "description": "IS4600 Task - Section 3 (225063F, 225105M) test automation with Cucumber + Cypress for the QA Training App",
+  "scripts": {
+    "test": "cypress run --browser chrome",
+    "test:open": "cypress open",
+    "test:section3": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*.feature\"",
+    "test:categories": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/categories/*.feature\"",
+    "test:users": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/users/*.feature\"",
+    "test:registration": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/registration/*.feature\"",
+    "test:dashboard": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/dashboard/*.feature\"",
+    "test:225105M": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*_225105M.feature\"",
+    "allure:clean": "rm -rf allure-results allure-report",
+    "allure:generate": "allure generate allure-results --clean",
+    "allure:open": "allure open allure-report",
+    "test:allure": "npm run allure:clean && npm run test:section3; npm run allure:generate"
+  },
+  "author": "225063F, 225105M",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "allure": "^3.34.1",
+    "allure-cypress": "^3.17.0",
+    "cypress": "^16.7.0",
+    "esbuild": "^0.28.2",
+    "mysql2": "^3.27.0"
+  },
+  "cypress-cucumber-preprocessor": {
+    "stepDefinitions": [
+      "cypress/support/step_definitions/**/*.js"
+    ],
+    "html": {
+      "enabled": true,
+      "output": "reports/cucumber-report.html"
+    }
+  },
+  "private": true
+}
