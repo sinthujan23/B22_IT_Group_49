@@ -77,6 +77,8 @@ cypress/
       dashboard_ui.feature               TC_S3_UI_015
       dashboard_api_225105M.feature      TC_S3_API_018                (225105M)
       dashboard_ui_225105M.feature       TC_S3_UI_030
+    bugs/
+      bugs_225063F.feature               BUG-01, BUG-02 (bug reports of 225063F, fail while open)
   support/
     commands.js                  API helpers, test-data setup/cleanup, visitAsAdmin / visitAsClient
     context.js                   data shared between the steps of a scenario
@@ -112,6 +114,19 @@ allurerc.mjs                     Allure Report settings
 | Registration | API 005-009; UI 004, 007-010 | ✅ 10/10 passing |
 | Dashboard | API 015; UI 015 | ✅ 2/2 passing |
 | **Total** | | **✅ 30/30 passing** |
+| Bug reports | BUG-01, BUG-02 (`bugs/bugs_225063F.feature`) | 2 failing (defects open) |
+
+The 2 bug scenarios replay the steps of BUG-01 and BUG-02 and check the expected result from the SRS, so they
+fail while the defects are open:
+
+| Scenario | Fails at | Defect |
+|---|---|---|
+| BUG-01 | After Cancel in the "Deactivate user" dialog, `PATCH /api/admin/users/{id}/deactivate` is still sent | BUG-01 |
+| BUG-02 | "View users" on the Dashboard opens `/admin/plants` instead of `/admin/users` | BUG-02 |
+
+BUG-01 deactivates `ruwan_01`; a hook activates it again afterwards.
+TC_S3_UI_005 and TC_S3_UI_014 open the Users list with `?size=100`, and TC_S3_API_015 reads every page of the
+plant and sales lists, so they still work when the shared database holds more test data.
 
 ### 225105M
 | Module | Test cases | Automated |

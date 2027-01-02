@@ -113,8 +113,11 @@ Full details: [docs/SECTION2.md](docs/SECTION2.md)
 | Member | Test cases | Automated | Result |
 |---|---|---|---|
 | 225063F | TC_S3_API_001-015, TC_S3_UI_001-015 | 30 | ✅ 30 passing |
+| 225063F | Bug reports BUG-01, BUG-02 | 2 | 2 failing (defects) |
 | 225105M | TC_S3_API_016-030, TC_S3_UI_016-030 | 30 | 26 passing, 4 failing (defects) |
-| **Total** | | **60** | **56 passing, 4 failing** |
+| **Total** | | **62** | **56 passing, 6 failing** |
+
+The 2 bug reports of 225063F are automated as well (2 extra scenarios). They fail until the defects are fixed.
 
 ### Test cases by module
 | Module | 225063F | 225105M |
@@ -125,7 +128,7 @@ Full details: [docs/SECTION2.md](docs/SECTION2.md)
 | Dashboard | API 015 · UI 015 | API 018 · UI 030 |
 
 ### Failing tests (defects found in Task 3)
-These 4 tests fail because the app has a defect. The manual test run had the same results.
+These 6 tests fail because the app has a defect. The manual test run had the same results.
 Each one is tagged with its defect ID (for example `@BUG-03`).
 
 | Test case | What goes wrong | Defect |
@@ -134,11 +137,13 @@ Each one is tagged with its defect ID (for example `@BUG-03`).
 | TC_S3_UI_018 | A newly registered Client cannot log in, so the Client session cannot start | BUG-03 |
 | TC_S3_UI_023 | Cancel in the "Deactivate user" dialog still deactivates the user | BUG-01 |
 | TC_S3_UI_030 | The Plants page shows the "Low" badge at quantity 5, so it does not match the Dashboard | EXTRA-02 |
+| BUG-01 (225063F) | Cancel in the "Deactivate user" dialog still sends the deactivate request | BUG-01 |
+| BUG-02 (225063F) | "View users" on the Dashboard opens the Plants page instead of the Users page | BUG-02 |
 
 ### Run Section 3
 ```bash
 npm install                 # first time only
-npm run test:section3       # all Section 3 tests (60)
+npm run test:section3       # all Section 3 tests (60 + 2 bug reports)
 npm run test:225105M        # only the tests of 225105M
 npm run test:allure         # run Section 3 and build the Allure report
 npm run allure:open         # open the Allure report
