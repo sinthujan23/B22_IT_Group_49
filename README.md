@@ -10,12 +10,20 @@ Each section is automated on its own branch and merged into `main` when it is fi
 
 | Branch | Section | Owner | Status |
 |---|---|---|---|
+| `section1/<index>-automation` | Section 1 – Sales, Buy, My Purchases | – | – |
+| `section2/<index>-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | – | – |
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
 | `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
-| `section1/<index>-automation` | Section 1 | – | – |
-| `section2/<index>-automation` | Section 2 | – | – |
 
 Each section adds its own part below, in the same layout: members, test cases, results and how to run them.
+
+---
+
+## Section 1 – Sales, Buy, My Purchases
+*To be added by the Section 1 members (same layout as Section 3).*
+
+## Section 2 – Plant Management, Plant Catalog, Plant Details
+*To be added by the Section 2 members (same layout as Section 3).*
 
 ---
 
@@ -58,14 +66,6 @@ npm run allure:open         # open the Allure report
 ```
 Full details (setup, database settings, project structure, how the tests are written):
 [docs/SECTION3.md](docs/SECTION3.md)
-
----
-
-## Section 1 – Sales, Buy, My Purchases
-*To be added by the Section 1 members (same layout as Section 3).*
-
-## Section 2 – Plant Management, Plant Catalog, Plant Details
-*To be added by the Section 2 members (same layout as Section 3).*
 
 ---
 
