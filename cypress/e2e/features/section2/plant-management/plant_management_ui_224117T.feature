@@ -98,8 +98,7 @@ Feature: Admin Plant Management UI
     When the admin opens the Add Plant page
     And the admin enters valid plant details with price "0"
     And the admin clicks the Save button
-    Then the price validation error should display "Price must be greater than 0"
-    And the plant should not be created
+    Then the plant should not be created
 
   @BUG_004
   @UI

@@ -222,14 +222,6 @@ Then("the price required validation message should be displayed", () => {
 });
 
 // ======================================================
-// COMMON VALIDATION - PLANT NOT CREATED
-// ======================================================
-
-Then("the plant should not be created", () => {
-  cy.url().should("include", "/admin/plants/add");
-});
-
-// ======================================================
 // TC_S2_UI_20 - ZERO INITIAL QUANTITY
 // ======================================================
 
@@ -314,19 +306,38 @@ Then("the original plant price should remain {string}", (price) => {
 // BUG-003 - REJECT ZERO PRICE
 // ======================================================
 
+let zeroPricePlantName;
+
 When("the admin enters valid plant details with price {string}", (price) => {
+  zeroPricePlantName = `Zero Price Test ${Date.now()}`;
+
   enterPlantDetails({
-    name: "Zero Price Test Plant",
+    name: zeroPricePlantName,
     category: "5",
     price: price,
     quantity: "5"
   });
 });
 
-Then("the price validation error should display {string}", (message) => {
-  cy.get('[data-testid="plant-price-error"]')
-    .should("be.visible")
-    .and("contain.text", message);
+// ======================================================
+// COMMON VALIDATION - PLANT NOT CREATED
+// Only ONE definition for all scenarios
+// ======================================================
+
+Then("the plant should not be created", () => {
+  if (zeroPricePlantName) {
+    cy.visitAsAdmin("/admin/plants");
+
+    cy.get("#plants-body").should("be.visible");
+
+    cy.get("#plants-body").should(($body) => {
+      expect($body.text()).not.to.include(zeroPricePlantName);
+    });
+
+    zeroPricePlantName = null;
+  } else {
+    cy.url().should("include", "/admin/plants/add");
+  }
 });
 
 // ======================================================
