@@ -1,5 +1,6 @@
 
-import { Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
+import { After, Given, When, Then } from "@badeball/cypress-cucumber-preprocessor";
+import { ctx } from "../context";
 
 // ======================================================
 // COMMON HELPERS
@@ -308,14 +309,25 @@ Then("the original plant price should remain {string}", (price) => {
 
 let zeroPricePlantName;
 
-When("the admin enters valid plant details with price {string}", (price) => {
-  zeroPricePlantName = `Zero Price Test ${Date.now()}`;
+// Removes the test category and any plant this test saved in it.
+After({ tags: "@BUG_003" }, () => {
+  zeroPricePlantName = null;
+  cy.getAdminToken();
+  cy.deleteCategoriesNamed("QA Price");
+});
 
-  enterPlantDetails({
-    name: zeroPricePlantName,
-    category: "5",
-    price: price,
-    quantity: "5"
+When("the admin enters valid plant details with price {string}", (price) => {
+  // Unique, and never longer than 25 characters (SRS 6.4.2). A longer name is rejected
+  // because of the name, so the test would pass without checking the price at all.
+  zeroPricePlantName = `Zero Price ${Date.now().toString(36)}`;
+
+  cy.then(() => {
+    enterPlantDetails({
+      name: zeroPricePlantName,
+      category: String(ctx.ids["Price Sub"]),
+      price: price,
+      quantity: "5"
+    });
   });
 });
 
@@ -326,15 +338,14 @@ When("the admin enters valid plant details with price {string}", (price) => {
 
 Then("the plant should not be created", () => {
   if (zeroPricePlantName) {
-    cy.visitAsAdmin("/admin/plants");
+    // Wait until Save has finished: the page shows either an error or a success message.
+    cy.get(".invalid-feedback:visible, #page-alert .alert:visible")
+      .should("have.length.at.least", 1);
 
-    cy.get("#plants-body").should("be.visible");
-
-    cy.get("#plants-body").should(($body) => {
-      expect($body.text()).not.to.include(zeroPricePlantName);
+    // Ask the API, because the plant list shows only 10 plants per page.
+    cy.findPlant(zeroPricePlantName).then((plant) => {
+      expect(plant, `saved plant "${zeroPricePlantName}" with price 0`).to.equal(null);
     });
-
-    zeroPricePlantName = null;
   } else {
     cy.url().should("include", "/admin/plants/add");
   }
@@ -345,64 +356,84 @@ Then("the plant should not be created", () => {
 // ======================================================
 
 let previousPageNumber;
-let lastPageNumber;
 let lastPlantName;
 
+const pageButtons = '[data-testid="pagination"]';
+const currentPage = `${pageButtons} [aria-current="page"]`;
+const plantRows = "#plants-body tr[data-id]"; // the "No plants found" row has no data-id
+
+// Removes the test category with all its plants.
+After({ tags: "@BUG_004" }, () => {
+  cy.getAdminToken();
+  cy.deleteCategoriesNamed("QA Delete");
+});
+
+/** Opens the list of the test category and goes to page 2 (10 plants per page). */
+const openSecondPage = () => {
+  cy.then(() => cy.visitAsAdmin(`/admin/plants?categoryId=${ctx.ids["Last Page"]}`));
+  cy.get(plantRows).should("have.length", 10);
+
+  cy.intercept({ method: "GET", pathname: "/api/admin/plants", query: { page: "2" } }).as("page2");
+  cy.get(pageButtons).contains("button", "Next").click();
+  cy.wait("@page2");
+  cy.get(currentPage).should("have.text", "2");
+};
+
 Given("the admin navigates to the last page containing only one plant", () => {
-  cy.get("#plants-body tr").should("have.length.greaterThan", 0);
+  // The test uses its own category, so it does not depend on the plants already in the database.
+  cy.deleteCategoriesNamed("QA Delete");
+  cy.ensureSubCategory("Last Page", "QA Delete");
+  cy.then(() => {
+    for (let i = 1; i <= 11; i += 1) {
+      cy.ensurePlant(`Last Page ${String(i).padStart(2, "0")}`, "Last Page", 5, 10);
+    }
+  });
 
-  const goToLastPage = () => {
-    cy.get('[data-testid="pagination-next"]').then(($next) => {
-      if (!$next.is(":disabled")) {
-        cy.wrap($next).click();
+  // 10 plants on page 1 and 1 plant on page 2.
+  openSecondPage();
 
-        cy.get("#plants-body tr").should("have.length.greaterThan", 0);
+  // Page 2 of the current app leaves out its first plant, so with 11 plants it is empty.
+  // Then one more plant is added, so that page 2 shows exactly one plant.
+  cy.get("#plants-body").then(($body) => {
+    if ($body.find("tr[data-id]").length === 0) {
+      cy.ensurePlant("Last Page 12", "Last Page", 5, 10);
+      openSecondPage();
+    }
+  });
 
-        goToLastPage();
-      } else {
-        cy.get('[data-testid="current-page"]')
-          .invoke("text")
-          .then((pageText) => {
-            lastPageNumber = Number(pageText.trim());
-            previousPageNumber = lastPageNumber - 1;
-
-            expect(lastPageNumber).to.be.greaterThan(1);
-          });
-
-        cy.get("#plants-body tr").then(($rows) => {
-          expect($rows.length).to.equal(1);
-
-          lastPlantName = $rows.first()
-            .find("td")
-            .eq(0)
-            .text()
-            .trim();
-        });
-      }
-    });
-  };
-
-  goToLastPage();
+  cy.get(plantRows).should("have.length", 1);
+  cy.get(`${plantRows} .plant-name`).invoke("text").then((name) => {
+    lastPlantName = name.trim();
+    previousPageNumber = 1;
+  });
 });
 
 When("the admin deletes the only plant on the last page", () => {
-  cy.on("window:confirm", () => true);
+  cy.then(() => {
+    cy.contains(plantRows, lastPlantName).find(".btn-delete").click();
+  });
 
-  cy.contains("#plants-body tr", lastPlantName)
-    .find('[data-testid="delete-plant"]')
-    .click();
+  // The app asks in its own dialog, not in a browser confirm box.
+  // It ignores clicks while it is still opening, so wait until the animation has finished.
+  cy.window().then((win) =>
+    cy.get('[data-testid="confirm-dialog"]').should(($dialog) => {
+      expect(win.bootstrap.Modal.getInstance($dialog[0])._isTransitioning, "dialog finished opening").to.equal(false);
+    })
+  );
+  cy.get('[data-testid="confirm-ok"]').click();
+  cy.get('[data-testid="confirm-dialog"]').should("not.be.visible");
+  cy.get('[data-testid="page-alert"]').should("contain.text", "Plant deleted successfully");
 });
 
 Then("the admin should be navigated to the previous page", () => {
-  cy.get('[data-testid="current-page"]')
-    .should(($page) => {
-      const currentPage = Number($page.text().trim());
-
-      expect(currentPage).to.equal(previousPageNumber);
-    });
+  // The page buttons are hidden when only one page is left (SRS 2.4), so the page number
+  // is read from the address: page 1 has no "page" value there.
+  cy.location("search").should((search) => {
+    const pageNumber = Number(new URLSearchParams(search).get("page") || 1);
+    expect(pageNumber, "page shown after the delete").to.equal(previousPageNumber);
+  });
 });
 
 Then("the previous page should display plants", () => {
-  cy.get("#plants-body tr")
-    .should("have.length.greaterThan", 0);
+  cy.get(plantRows).should("have.length.greaterThan", 0);
 });

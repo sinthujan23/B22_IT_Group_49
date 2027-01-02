@@ -95,6 +95,7 @@ Feature: Admin Plant Management UI
   @BUG_003
   @UI
   Scenario: Reject zero price when adding a plant
+    Given the sub-category "Price Sub" exists under "QA Price"
     When the admin opens the Add Plant page
     And the admin enters valid plant details with price "0"
     And the admin clicks the Save button
