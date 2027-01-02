@@ -6,3 +6,6 @@ reports/
 .DS_Store
 allure-results/
 allure-report/
+jenkins/local.env
+app.log
+.app.pid

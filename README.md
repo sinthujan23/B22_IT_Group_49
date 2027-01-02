@@ -3,16 +3,16 @@
 Group assignment for **IS4600 IT Quality Assurance** – Group **49**.
 Test automation of the **QA Training App** (plant store: Admin App, Client App and API) against **SRS v2.2**.
 
-**Framework:** Cucumber (Gherkin) + Cypress, with Allure reports
+**Framework:** Cucumber (Gherkin) + Cypress, with Allure reports, run automatically by Jenkins
 
 ## Branches
 Each section is automated on its own branch and merged into `main` when it is finished.
 
 | Branch | Section | Owner | Status |
 |---|---|---|---|
-| `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Pull request to `main` |
+| `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Merged into `main` |
 | `section1/<index>-automation` | Section 1 – Sales | 225096H | – |
-| `section2/<index>-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | – | – |
+| `section2/224158T-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | 224158T | Merged into `main` |
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
 | `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
 
@@ -60,7 +60,40 @@ Full details (setup, accounts, project structure, how the tests are written):
 [docs/SECTION1.md](docs/SECTION1.md)
 
 ## Section 2 – Plant Management, Plant Catalog, Plant Details
-*To be added by the Section 2 members (same layout as Section 3).*
+**Members:** 224158T · **Test cases:** `TestCaseDocument_Plant_Section2_v0.1.xlsx`
+
+### Results
+| Member | Test cases | Automated | Result |
+|---|---|---|---|
+| 224158T | PLT-API-01 to 15, PLT-UI-01 to 15 | 30 | 27 passing, 3 failing |
+
+The 2 bug reports are automated as well (2 extra scenarios). They fail until the defects are fixed.
+
+### Test cases by module
+| Module | 224158T |
+|---|---|
+| Plant Management | API 01-06, 08-13, 15 · UI 01-10 |
+| Plant Catalog | API 07 · UI 11-13 |
+| Plant Details | API 14 · UI 14, 15 |
+
+### Failing tests
+Each reported defect is tagged with its ID from the Section 2 bug report (for example `@S2-BUG-001`).
+
+| Test case | What goes wrong | Defect |
+|---|---|---|
+| PLT-UI-11 | The catalog shows "In Stock" and an enabled Buy button for a plant with quantity 0 | S2-BUG-001 |
+| PLT-UI-02 | The Plants page shows the "Low" badge at quantity 5 | S2-BUG-002 |
+| PLT-UI-01 | Fails at the page 2 check | Being checked by 224158T |
+
+### Run Section 2
+```bash
+npm install                    # first time only
+npm run test:section2          # all 30 test cases + the 2 bug reports
+npm run test:plants            # only the 30 test cases
+npm run test:plant-bugs        # only the 2 bug reports
+npm run test:allure:section2   # run Section 2 and build the Allure report
+```
+Full details: [docs/SECTION2.md](docs/SECTION2.md)
 
 ---
 
@@ -109,3 +142,15 @@ Full details (setup, database settings, project structure, how the tests are wri
 ## Running the tests
 1. Start the QA Training App (`java -jar qa-training-app.jar`) so it runs at `http://localhost:8080`.
 2. Run `npm install`, then `npm test` (headless Chrome). Without Chrome: `npx cypress run --browser edge`.
+
+## Jenkins (CI) with Allure Report
+Jenkins runs the tests automatically, so nobody has to type the commands. When code is pushed to GitHub,
+Jenkins starts the app, runs the tests and shows the **Allure Report** on the build page.
+Use **Build with Parameters** to run all sections or only one.
+
+```bash
+brew install jenkins-lts                        # once
+cp jenkins/local.env.example jenkins/local.env  # once, then edit it
+./jenkins/start-jenkins.sh                      # starts Jenkins on http://localhost:8090
+```
+Full details (pipeline steps, settings, build colours): [docs/JENKINS.md](docs/JENKINS.md)
