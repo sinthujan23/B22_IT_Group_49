@@ -15,6 +15,8 @@
     "test:buy-plant": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/buy-plant/*.feature\"",
     "test:my-purchases": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/my-purchases/*.feature\"",
     "test:224164H": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/**/*_224164H.feature\"",
+    "test:sales": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/sales/*.feature\"",
+    "test:225096H": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/**/*_225096H.feature\"",
     "test:section2": "cypress run --browser chrome --spec \"cypress/e2e/features/section2/**/*.feature\"",
     "test:plants": "cypress run --browser chrome --spec \"cypress/e2e/features/section2/plants/*.feature\"",
     "test:plant-bugs": "cypress run --browser chrome --spec \"cypress/e2e/features/section2/bugs/*.feature\"",
