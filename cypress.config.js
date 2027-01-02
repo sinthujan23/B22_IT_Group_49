@@ -68,7 +68,7 @@ module.exports = defineConfig({
         {
           resultsDir: "allure-results",
           environmentInfo: {
-            Tester: "225063F",
+            Tester: "225063F, 225105M",
             "Base URL": config.baseUrl,
             Node: process.version,
           },

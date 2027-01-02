@@ -1,7 +1,7 @@
 {
   "name": "is4600-section3-automation",
   "version": "1.0.0",
-  "description": "IS4600 Task - Section 3 (225063F) test automation with Cucumber + Cypress for the QA Training App",
+  "description": "IS4600 Task - Section 3 (225063F, 225105M) test automation with Cucumber + Cypress for the QA Training App",
   "scripts": {
     "test": "cypress run --browser chrome",
     "test:open": "cypress open",
@@ -10,12 +10,13 @@
     "test:users": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/users/*.feature\"",
     "test:registration": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/registration/*.feature\"",
     "test:dashboard": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/dashboard/*.feature\"",
+    "test:225105M": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*_225105M.feature\"",
     "allure:clean": "rm -rf allure-results allure-report",
     "allure:generate": "allure generate allure-results --clean",
     "allure:open": "allure open allure-report",
     "test:allure": "npm run allure:clean && npm run test:section3; npm run allure:generate"
   },
-  "author": "225063F",
+  "author": "225063F, 225105M",
   "license": "UNLICENSED",
   "type": "commonjs",
   "devDependencies": {
