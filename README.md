@@ -52,6 +52,27 @@ Scenarios are labelled from their tags in `cypress/support/step_definitions/allu
 epic *Section 3*, feature = module, story = UI/API tests, owner = tester, test case ID = `@TC_...`.
 Report settings (name, grouping) are in `allurerc.mjs`.
 
+## Jenkins (CI) with Allure Report
+The `Jenkinsfile` is a pipeline that Jenkins runs on every new commit to this branch:
+
+1. **Install dependencies** – `npm ci`
+2. **Start QA Training App** – uses the running app, or starts the jar given in `APP_JAR` (and stops it again at the end)
+3. **Run Section 3 tests** – all Section 3 features in headless Chrome
+4. **Publish** – the Allure Report (with trend across builds) and the Cucumber HTML report
+
+Build colours: **green** = all tests passed, **yellow (UNSTABLE)** = some tests failed (the report is still
+published), **red** = the pipeline itself broke (e.g. the app did not start).
+
+Set up a local Jenkins (everything is configured from `jenkins/casc.yaml`, no manual clicking):
+```bash
+brew install jenkins-lts                       # once (needs Java 17 or 21)
+cp jenkins/local.env.example jenkins/local.env # once, then edit: password, node folder, DB port, app jar
+./jenkins/start-jenkins.sh                     # installs the plugins and Allure, starts Jenkins
+```
+Then open **http://localhost:8090**, log in with the user from `jenkins/local.env`, open the job
+**IS4600-Section3-225063F** and click **Build Now** (it also checks GitHub every 5 minutes and builds new commits).
+On a build page, click **Allure Report**. Jenkins uses port 8090 because the app uses 8080.
+
 ## Project structure
 ```
 cypress/
@@ -74,6 +95,13 @@ cypress/
     step_definitions/            JavaScript behind the Gherkin steps (allure_hooks.js: Allure labels)
 cypress.config.js                base URL, Cucumber + esbuild + Allure setup, deleteUsers database task
 allurerc.mjs                     Allure Report settings
+Jenkinsfile                      Jenkins pipeline (install, start app, test, publish Allure)
+jenkins/
+  casc.yaml                      Jenkins configuration as code: admin user, Allure tool, pipeline job
+  plugins.txt                    Jenkins plugins
+  start-jenkins.sh               starts Jenkins on port 8090
+  ensure-app.sh / stop-app.sh    start / stop the QA Training App during a build
+  local.env.example              settings for your computer (copy to local.env, not committed)
 ```
 
 ## How the tests are written
