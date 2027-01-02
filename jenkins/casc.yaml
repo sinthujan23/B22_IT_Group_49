@@ -1,7 +1,7 @@
 # Jenkins Configuration as Code: read by Jenkins on start (see jenkins/start-jenkins.sh).
 # ${...} values come from jenkins/local.env.
 jenkins:
-  systemMessage: "IS4600 Group 49 - Section 3 (225063F) Cucumber + Cypress tests with Allure Report"
+  systemMessage: "IS4600 Group 49 - Cucumber + Cypress tests with Allure Report"
   numExecutors: 1
   securityRealm:
     local:
@@ -38,8 +38,8 @@ tool:
 
 jobs:
   - script: >
-      pipelineJob('IS4600-Section3-225063F') {
-        description('Section 3 (225063F): Cucumber + Cypress tests of the QA Training App, with Allure Report.')
+      pipelineJob('${JENKINS_JOB_NAME:-IS4600-Group49}') {
+        description('IS4600 Group 49: Cucumber + Cypress tests of the QA Training App, with Allure Report. Build with Parameters lets you run one section.')
         properties {
           pipelineTriggers {
             triggers {

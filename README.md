@@ -1,126 +1,170 @@
-# IS4600 – Section 3 Test Automation (Cucumber + Cypress)
+# B22_IT_Group_49 – IS4600 IT Quality Assurance
 
-Automated tests for the **QA Training App** (Task 3 release), Section 3 test cases of **225063F**
-(Category Management, User Management, Registration, Dashboard – SRS v2.2).
-Source of the test cases: `IS4600_Task3_Section3_TestCases_v0.6_225063F_225105M.xlsx`.
+Group assignment for **IS4600 IT Quality Assurance** – Group **49**.
+Test automation of the **QA Training App** (plant store: Admin App, Client App and API) against **SRS v2.2**.
 
-## Prerequisites
-- Node.js 18+ and Google Chrome
-- The QA Training App running at `http://localhost:8080` (see the Deployment Guide v1.2):
-  `java -jar qa-training-app.jar` → check `http://localhost:8080/api/health`
-- Access to the app's MySQL database. The registration tests use it to remove their test accounts
-  before they run, because the app has no API for deleting users. The defaults match the Deployment Guide:
+**Framework:** Cucumber (Gherkin) + Cypress, with Allure reports, run automatically by Jenkins
 
-  | Variable | Default |
-  |---|---|
-  | `DB_HOST` | `127.0.0.1` |
-  | `DB_PORT` | `3306` |
-  | `DB_USER` | `root` |
-  | `DB_PASSWORD` | *(empty)* |
-  | `DB_NAME` | `qa_training_app` |
+## Branches
+Each section is automated on its own branch and merged into `main` when it is finished.
 
-  Example for MySQL on another port: `DB_PORT=3307 npm test`.
-  Only the named test accounts are deleted; `admin` and `user` are never deleted.
+| Branch | Section | Owner | Status |
+|---|---|---|---|
+| `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Merged into `main` |
+| `section1/225096H-automation` | Section 1 – Sales | 225096H | Not merged yet |
+| `section2/224158T-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | 224158T | Merged into `main` |
+| `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
+| `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
 
-## Install and run
+Each section adds its own part below, in the same layout: members, test cases, results and how to run them.
+
+---
+
+## Section 1 – Sales, Buy, My Purchases
+**Members:** 225096H, 224164H · **Test cases:** Section 1 test case sheet (Task 1)
+
+### Results
+| Member | Test cases | Automated | Result |
+|---|---|---|---|
+| 225096H | TC_S1_API_001-015, TC_S1_UI_001-015 (Sales) | 30 | 28 passing, 2 failing (see below) |
+| 224164H | TC_S1_API_016-030, TC_S1_UI_016-030 (Buy Plant, My Purchases) | 30 | 22 passing, 8 failing (defects) |
+
+### Test cases by module
+| Module | 225096H | 224164H |
+|---|---|---|
+| Sales | API 001-015 · UI 001-015 | – |
+| Buy Plant | – | API 016-024 · UI 016-025 |
+| My Purchases | – | API 025-030 · UI 026-030 |
+
+### Failing tests (defects found in Task 3)
+These 8 tests of 224164H fail because the app has a defect, not because of the tests.
+Each one is tagged with its defect ID (for example `@BUG-002`).
+
+| Test case | What goes wrong | Defect |
+|---|---|---|
+| TC_S1_API_019, TC_S1_API_029, TC_S1_API_030, TC_S1_UI_018 | A Client purchase does not reduce the plant's stock | BUG-002 |
+| TC_S1_API_026, TC_S1_UI_027 | My Purchases shows other Clients' purchases | BUG-001 |
+| TC_S1_UI_021 | Quantity 0 shows "Quantity must be at least 1" | BUG-003 |
+| TC_S1_UI_028 | My Purchases shows the purchase time in UTC, not Sri Lanka time | BUG-005 (225096H's report) |
+| TC_S1_UI_027 | A newly registered Client cannot log in | BUG-03 (Section 3 report) |
+
+These 2 Sales tests of 225096H fail because the app does not match the written test case. They have no defect ID:
+
+| Test case | Expected in the test case | What the app does |
+|---|---|---|
+| TC_S1_UI_005 | The message "soldFrom must be on or before soldTo" | The page shows "“Sold to” must be on or after “Sold from”" |
+| TC_S1_API_012 | The sold date filter uses UTC days | The filter uses Sri Lanka days, so the test fails when run between 00:00 and 05:30 Sri Lanka time |
+
+### Run Section 1
+```bash
+npm install                    # first time only
+npm run test:section1          # all Section 1 tests
+npm run test:225096H           # only the tests of 225096H (30)
+npm run test:224164H           # only the tests of 224164H (30)
+npm run test:allure:section1   # run Section 1 and build the Allure report
+npm run allure:open            # open the Allure report
+```
+TC_S1_API_026 needs a second Client account, created once when the app starts.
+Full details (setup, accounts, project structure, how the tests are written):
+[docs/SECTION1.md](docs/SECTION1.md)
+
+## Section 2 – Plant Management, Plant Catalog, Plant Details
+**Members:** 224158T · **Test cases:** `TestCaseDocument_Plant_Section2_v0.1.xlsx`
+
+### Results
+| Member | Test cases | Automated | Result |
+|---|---|---|---|
+| 224158T | PLT-API-01 to 15, PLT-UI-01 to 15 | 30 | 27 passing, 3 failing |
+
+The 2 bug reports are automated as well (2 extra scenarios). They fail until the defects are fixed.
+
+### Test cases by module
+| Module | 224158T |
+|---|---|
+| Plant Management | API 01-06, 08-13, 15 · UI 01-10 |
+| Plant Catalog | API 07 · UI 11-13 |
+| Plant Details | API 14 · UI 14, 15 |
+
+### Failing tests
+Each reported defect is tagged with its ID from the Section 2 bug report (for example `@S2-BUG-001`).
+
+| Test case | What goes wrong | Defect |
+|---|---|---|
+| PLT-UI-11 | The catalog shows "In Stock" and an enabled Buy button for a plant with quantity 0 | S2-BUG-001 |
+| PLT-UI-02 | The Plants page shows the "Low" badge at quantity 5 | S2-BUG-002 |
+| PLT-UI-01 | Fails at the page 2 check | Being checked by 224158T |
+
+### Run Section 2
+```bash
+npm install                    # first time only
+npm run test:section2          # all 30 test cases + the 2 bug reports
+npm run test:plants            # only the 30 test cases
+npm run test:plant-bugs        # only the 2 bug reports
+npm run test:allure:section2   # run Section 2 and build the Allure report
+```
+Full details: [docs/SECTION2.md](docs/SECTION2.md)
+
+---
+
+## Section 3 – Category Management, User Management, Registration, Dashboard
+**Members:** 225063F, 225105M · **Test cases:** `IS4600_Task3_Section3_TestCases_v0.6_225063F_225105M.xlsx`
+
+### Results
+| Member | Test cases | Automated | Result |
+|---|---|---|---|
+| 225063F | TC_S3_API_001-015, TC_S3_UI_001-015 | 30 | ✅ 30 passing |
+| 225063F | Bug reports BUG-01, BUG-02 | 2 | 2 failing (defects) |
+| 225105M | TC_S3_API_016-030, TC_S3_UI_016-030 | 30 | 26 passing, 4 failing (defects) |
+| **Total** | | **62** | **56 passing, 6 failing** |
+
+The 2 bug reports of 225063F are automated as well (2 extra scenarios). They fail until the defects are fixed.
+
+### Test cases by module
+| Module | 225063F | 225105M |
+|---|---|---|
+| Category Management | API 001-003, 010-013 · UI 001-003, 006, 011-013 | API 017, 027-030 · UI 017, 026-029 |
+| User Management | API 004, 014 · UI 005, 014 | API 016, 023-026 · UI 016, 018, 022-025 |
+| Registration | API 005-009 · UI 004, 007-010 | API 019-022 · UI 019-021 |
+| Dashboard | API 015 · UI 015 | API 018 · UI 030 |
+
+### Failing tests (defects found in Task 3)
+These 6 tests fail because the app has a defect. The manual test run had the same results.
+Each one is tagged with its defect ID (for example `@BUG-03`).
+
+| Test case | What goes wrong | Defect |
+|---|---|---|
+| TC_S3_API_026 | A newly registered Client cannot log in ("User not found") | BUG-03 |
+| TC_S3_UI_018 | A newly registered Client cannot log in, so the Client session cannot start | BUG-03 |
+| TC_S3_UI_023 | Cancel in the "Deactivate user" dialog still deactivates the user | BUG-01 |
+| TC_S3_UI_030 | The Plants page shows the "Low" badge at quantity 5, so it does not match the Dashboard | EXTRA-02 |
+| BUG-01 (225063F) | Cancel in the "Deactivate user" dialog still sends the deactivate request | BUG-01 |
+| BUG-02 (225063F) | "View users" on the Dashboard opens the Plants page instead of the Users page | BUG-02 |
+
+### Run Section 3
 ```bash
 npm install                 # first time only
-npm test                    # run all features (headless Chrome)
-npm run test:section3       # run only the Section 3 features
-npm run test:categories     # Category Management only
-npm run test:users          # User Management only
-npm run test:registration   # Registration only
-npm run test:dashboard      # Dashboard only
-npm run test:open           # open the Cypress window and watch the tests run
-npx cypress run --env tags="@TC_S3_UI_003"   # run one test case by its ID
+npm run test:section3       # all Section 3 tests (60 + 2 bug reports)
+npm run test:225105M        # only the tests of 225105M
+npm run test:allure         # run Section 3 and build the Allure report
+npm run allure:open         # open the Allure report
 ```
-The HTML report is written to `reports/cucumber-report.html`.
+Full details (setup, database settings, project structure, how the tests are written):
+[docs/SECTION3.md](docs/SECTION3.md)
 
-## Allure Report
-Every run also writes raw results to `allure-results/`, which Allure turns into an interactive report
-(overview, results by feature and by UI/API, every Given/When/Then step with its Cypress commands, screenshots of
-failures, environment). The Allure CLI is installed with `npm install`, and the current Allure 3 CLI does not need Java.
-```bash
-npm run test:allure         # clear old results, run the Section 3 features, build the report
-npm run allure:open         # open the report in the browser
-npm run allure:generate     # rebuild allure-report/ from the results of the last run
-npm run allure:clean        # delete allure-results/ and allure-report/
-```
-`test:allure` builds the report even when some tests fail. Results from separate runs add up until you run
-`allure:clean` (the `test:allure` script does that first).
-Scenarios are labelled from their tags in `cypress/support/step_definitions/allure_hooks.js`:
-epic *Section 3*, feature = module, story = UI/API tests, owner = tester, test case ID = `@TC_...`.
-Report settings (name, grouping) are in `allurerc.mjs`.
+---
+
+## Running the tests
+1. Start the QA Training App (`java -jar qa-training-app.jar`) so it runs at `http://localhost:8080`.
+2. Run `npm install`, then `npm test` (headless Chrome). Without Chrome: `npx cypress run --browser edge`.
 
 ## Jenkins (CI) with Allure Report
-The `Jenkinsfile` is a pipeline that Jenkins runs on every new commit to this branch:
+Jenkins runs the tests automatically, so nobody has to type the commands. When code is pushed to GitHub,
+Jenkins starts the app, runs the tests and shows the **Allure Report** on the build page.
+Use **Build with Parameters** to run all sections or only one.
 
-1. **Install dependencies** – `npm ci`
-2. **Start QA Training App** – uses the running app, or starts the jar given in `APP_JAR` (and stops it again at the end)
-3. **Run Section 3 tests** – all Section 3 features in headless Chrome
-4. **Publish** – the Allure Report (with trend across builds) and the Cucumber HTML report
-
-Build colours: **green** = all tests passed, **yellow (UNSTABLE)** = some tests failed (the report is still
-published), **red** = the pipeline itself broke (e.g. the app did not start).
-
-Set up a local Jenkins (everything is configured from `jenkins/casc.yaml`, no manual clicking):
 ```bash
-brew install jenkins-lts                       # once (needs Java 17 or 21)
-cp jenkins/local.env.example jenkins/local.env # once, then edit: password, node folder, DB port, app jar
-./jenkins/start-jenkins.sh                     # installs the plugins and Allure, starts Jenkins
+brew install jenkins-lts                        # once
+cp jenkins/local.env.example jenkins/local.env  # once, then edit it
+./jenkins/start-jenkins.sh                      # starts Jenkins on http://localhost:8090
 ```
-Then open **http://localhost:8090**, log in with the user from `jenkins/local.env`, open the job
-**IS4600-Section3-225063F** and click **Build Now** (it also checks GitHub every 5 minutes and builds new commits).
-On a build page, click **Allure Report**. Jenkins uses port 8090 because the app uses 8080.
-
-## Project structure
-```
-cypress/
-  e2e/features/section3/
-    categories/
-      category_api.feature       TC_S3_API_001-003, 010-013
-      category_ui.feature        TC_S3_UI_001-003, 006, 011-013
-    users/
-      user_api.feature           TC_S3_API_004, 014
-      user_ui.feature            TC_S3_UI_005, 014
-    registration/
-      registration_api.feature   TC_S3_API_005-009
-      registration_ui.feature    TC_S3_UI_004, 007-010
-    dashboard/
-      dashboard_api.feature      TC_S3_API_015
-      dashboard_ui.feature       TC_S3_UI_015
-  support/
-    commands.js                  API helpers, test-data setup/cleanup, visitAsAdmin / visitAsClient
-    context.js                   data shared between the steps of a scenario
-    step_definitions/            JavaScript behind the Gherkin steps (allure_hooks.js: Allure labels)
-cypress.config.js                base URL, Cucumber + esbuild + Allure setup, deleteUsers database task
-allurerc.mjs                     Allure Report settings
-Jenkinsfile                      Jenkins pipeline (install, start app, test, publish Allure)
-jenkins/
-  casc.yaml                      Jenkins configuration as code: admin user, Allure tool, pipeline job
-  plugins.txt                    Jenkins plugins
-  start-jenkins.sh               starts Jenkins on port 8090
-  ensure-app.sh / stop-app.sh    start / stop the QA Training App during a build
-  local.env.example              settings for your computer (copy to local.env, not committed)
-```
-
-## How the tests are written
-- One **Scenario per test case**, tagged with its ID (e.g. `@TC_S3_API_011`), plus `@API`/`@UI`, the module and the tester.
-- **Login is not tested** (lecturer's instruction). Admin/Client tokens are obtained through the API as a
-  precondition, and UI scenarios open pages with the session already set.
-- Each scenario **sets up its own test data** (categories, plants and users through the API; old test accounts
-  removed through the database), so scenarios are independent and can be run again on the same database.
-  TC_S3_API_014 deactivates the default `user` account; a hook activates it again afterwards.
-- UI steps use the app's `data-testid` attributes as selectors.
-- **TC_S3_API_015 (Dashboard counts):** the manual test used a fixed data set. Other tests change the data,
-  so the automated test checks step 2 of the case instead: every dashboard count equals the total from the
-  list APIs (categories, plants, low stock, sales and revenue, client users by status).
-
-## Status
-| Module | Test cases | Automated |
-|---|---|---|
-| Category Management | API 001-003, 010-013; UI 001-003, 006, 011-013 | ✅ 14/14 passing |
-| User Management | API 004, 014; UI 005, 014 | ✅ 4/4 passing |
-| Registration | API 005-009; UI 004, 007-010 | ✅ 10/10 passing |
-| Dashboard | API 015; UI 015 | ✅ 2/2 passing |
-| **Total** | | **✅ 30/30 passing** |
+Full details (pipeline steps, settings, build colours): [docs/JENKINS.md](docs/JENKINS.md)

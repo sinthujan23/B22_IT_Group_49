@@ -1,7 +1,13 @@
-// Jenkins pipeline: runs the Section 3 (225063F) Cucumber + Cypress tests against the QA Training App
-// and publishes the Allure Report. Job and tools are set up by jenkins/casc.yaml (see README).
+// Jenkins pipeline for the IS4600 Group 49 test automation (Cucumber + Cypress).
+// Runs the tests of the chosen section against the QA Training App and publishes the Allure Report.
+// The job and the Allure tool are set up by jenkins/casc.yaml (see docs/JENKINS.md).
 pipeline {
   agent any
+
+  parameters {
+    choice(name: 'SECTION', choices: ['all', 'section1', 'section2', 'section3'],
+           description: 'Which tests to run: all sections, or only one section')
+  }
 
   options {
     timestamps()
@@ -27,12 +33,17 @@ pipeline {
       }
     }
 
-    stage('Run Section 3 tests') {
+    stage('Run tests') {
       steps {
         sh 'rm -rf allure-results reports cypress/screenshots'
-        // Failing tests mark the build UNSTABLE (yellow) instead of stopping it, so the report is still published.
-        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
-          sh 'npx cypress run --browser chrome --spec "cypress/e2e/features/section3/**/*.feature"'
+        script {
+          def section = params.SECTION ?: 'all'
+          def spec = section == 'all' ? 'cypress/e2e/features/**/*.feature' : "cypress/e2e/features/${section}/**/*.feature"
+          echo "Running ${section}: ${spec}"
+          // Failing tests mark the build UNSTABLE (yellow) instead of stopping it, so the report is still published.
+          catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+            sh "npx cypress run --browser chrome --spec \"${spec}\""
+          }
         }
       }
     }

@@ -9,6 +9,12 @@ After({ tags: "@TC_S3_API_014" }, () => {
   cy.ensureActiveClient("user");
 });
 
+// BUG-01 deactivates ruwan_01 while the defect is open; switch it back on.
+After({ tags: "@BUG-01" }, () => {
+  cy.getAdminToken();
+  cy.ensureActiveClient("ruwan_01");
+});
+
 // ---------- preconditions (tokens are obtained through the API; login is not under test) ----------
 
 Given("an Admin token has been obtained", () => {

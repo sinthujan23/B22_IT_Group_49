@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts a local Jenkins on http://localhost:8090 that is set up from jenkins/casc.yaml
-# (admin user, Allure tool, and the "IS4600-Section3-225063F" pipeline job).
+# (admin user, Allure tool, and the pipeline job, "IS4600-Group49" by default).
 # Settings come from jenkins/local.env (copy jenkins/local.env.example).
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
