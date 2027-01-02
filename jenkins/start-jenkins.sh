@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Starts a local Jenkins on http://localhost:8090 that is set up from jenkins/casc.yaml
+# (admin user, Allure tool, and the "IS4600-Section3-225063F" pipeline job).
+# Settings come from jenkins/local.env (copy jenkins/local.env.example).
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -f "$DIR/local.env" ]; then set -a; . "$DIR/local.env"; set +a; fi
+
+JAVA="${JENKINS_JAVA:-java}"
+WAR="${JENKINS_WAR:-/opt/homebrew/opt/jenkins-lts/libexec/jenkins.war}"
+PORT="${JENKINS_PORT:-8090}"
+export JENKINS_HOME="${JENKINS_HOME:-$HOME/.jenkins-qa}"
+PM="${PLUGIN_MANAGER_JAR:-$HOME/.jenkins-tools/jenkins-plugin-manager.jar}"
+
+if [ ! -f "$PM" ]; then
+  mkdir -p "$(dirname "$PM")"
+  curl -sSL -o "$PM" \
+    https://github.com/jenkinsci/plugin-installation-manager-tool/releases/download/2.13.2/jenkins-plugin-manager-2.13.2.jar
+fi
+
+mkdir -p "$JENKINS_HOME/plugins"
+"$JAVA" -jar "$PM" --war "$WAR" --plugin-download-directory "$JENKINS_HOME/plugins" \
+  --plugin-file "$DIR/plugins.txt"
+
+export CASC_JENKINS_CONFIG="$DIR/casc.yaml"
+echo "Starting Jenkins on http://localhost:$PORT (JENKINS_HOME=$JENKINS_HOME)"
+exec "$JAVA" -Djenkins.install.runSetupWizard=false -jar "$WAR" \
+  --httpListenAddress=127.0.0.1 --httpPort="$PORT"
