@@ -1,7 +1,7 @@
 # IS4600 – Section 1 Test Automation (Cucumber + Cypress)
 
-Automated tests for the **QA Training App** (Task 3 release), Section 1 test cases of **224164H**
-(Buy Plant and My Purchases – SRS v2.2). The Sales test cases of 225096H will be added to this section separately.
+Automated tests for the **QA Training App** (Task 3 release), Section 1 test cases of **225096H** (Sales) and
+**224164H** (Buy Plant and My Purchases) – SRS v2.2.
 
 ## Prerequisites
 - Node.js 22 or newer (Cypress 16 needs it; with nvm: `nvm install 24`) and Google Chrome
@@ -10,6 +10,11 @@ Automated tests for the **QA Training App** (Task 3 release), Section 1 test cas
 - A second Client account that can log in (only needed by TC_S1_API_026), created once as shown below.
 - The Section 1 tests do not use the database directly, so the `DB_*` settings in `docs/SECTION3.md`
   are not needed to run Section 1 alone.
+- If port 8080 is in use, start the app with `--server.port=8081` and set `CYPRESS_BASE_URL=http://localhost:8081`
+  before running the tests.
+- Use MySQL 8 for the app's database if you can. The MariaDB 10.4 in XAMPP also works, but there the app's sale
+  times have no fractions of a second. Sales made in the same second then have no order, which makes
+  TC_S1_UI_030 fail.
 
 ### Second Client account (needed once)
 TC_S1_API_026 checks that one Client cannot see another Client's purchases, so it needs two Clients
@@ -35,7 +40,9 @@ The accounts are set in `cypress/support/section1/context_224164H.js`.
 ```bash
 npm install                 # first time only
 npm run test:section1       # all Section 1 features
+npm run test:225096H        # only the test cases of 225096H (30)
 npm run test:224164H        # only the test cases of 224164H (30)
+npm run test:sales          # Sales only
 npm run test:buy-plant      # Buy Plant only
 npm run test:my-purchases   # My Purchases only
 npm run test:open           # open the Cypress window and watch the tests run
@@ -49,12 +56,16 @@ npm run allure:open            # open the report in the browser
 ```
 Section 1 scenarios are labelled in `cypress/support/step_definitions/section1_allure_hooks_224164H.js`:
 epic *Section 1*, feature = module (Buy Plant / My Purchases), story = UI/API tests, owner = tester,
-test case ID = `@TC_...`, and an issue link for each defect tag.
+test case ID = `@TC_...`, and an issue link for each defect tag. The feature name *Sales* is added in
+`section1_sales_hooks_225096H.js`.
 
 ## Project structure (Section 1 files)
 ```
 cypress/
   e2e/features/section1/
+    sales/
+      sales_api_225096H.feature            TC_S1_API_001-015   (225096H)
+      sales_ui_225096H.feature             TC_S1_UI_001-015
     buy-plant/
       buy_plant_api_224164H.feature        TC_S1_API_016-024   (224164H)
       buy_plant_ui_224164H.feature         TC_S1_UI_016-025
@@ -65,11 +76,15 @@ cypress/
     section1/
       context_224164H.js                   accounts and data shared between the steps of a Section 1 scenario
       helpers_224164H.js                   API helpers, test plants, opening Client pages already logged in
+      sales_helpers_225096H.js             reading recorded sales, creating several plants, removing test data
     step_definitions/
       section1_allure_hooks_224164H.js     resets Section 1 data and labels each Section 1 test in Allure
       section1_common_steps_224164H.js     logins, test plants, purchases, stock checks
       section1_api_steps_224164H.js        API requests and response checks
       section1_ui_steps_224164H.js         Buy Plant and My Purchases page steps
+      section1_sales_hooks_225096H.js      Allure feature name, removes the test data after each Sales scenario
+      section1_sales_api_steps_225096H.js  Sales API requests and checks
+      section1_sales_ui_steps_225096H.js   Sales list and Sell Plant page steps
 ```
 
 ## How the tests are written
@@ -90,7 +105,37 @@ cypress/
   middle is made through the Admin API, which has the same effect as selling in the Admin App.
 - UI steps use the app's `data-testid` attributes as selectors.
 
+### Sales tests (225096H)
+Each Sales scenario deletes the plants and sales it created, also when it fails. Sales made by anyone else are
+never deleted, so some tests differ a little from the written test case:
+
+| Test case | Difference |
+|---|---|
+| All | Plant names get a unique ending. Client purchases use the default Client `user` instead of `nimal_s1` (BUG-03) |
+| API_007, UI_008 | The labels and order are checked for the scenario's own plants. The whole list must also be in name order |
+| API_008 | The two newest sales are checked, not the total number of sales |
+| API_009, API_010, UI_004 | Every row must have the right customer type, instead of checking the total |
+| API_012 | The list is also searched by the plant's unique name, so the totals 1 and 0 are exact |
+| UI_001 | The first column header is "Plant" in the app ("Plant name" in the test case) |
+| UI_002 | The list is opened with Admin sales only and 100 rows, so that all three sales are on the page |
+| UI_006 | "No sales found" is reached with a search that matches nothing |
+
+API_008 and UI_002 wait a second between sales, so that "newest first" is clear on every database.
+
 ## Status
+### 225096H
+| Module | Test cases | Automated |
+|---|---|---|
+| Sales | API 001-015; UI 001-015 | **28 passing, 2 failing (30 automated)** |
+
+Results of two full runs on 3 January 2027, about 01:50 Sri Lanka time (`npm run test:225096H`, Cypress 16.7.0,
+Chrome 159, Node 22, MariaDB 10.4). Both runs had the same result. The 2 failing scenarios have no defect ID:
+
+| Test case | Fails at | Reason |
+|---|---|---|
+| TC_S1_UI_005 | The page shows "“Sold to” must be on or after “Sold from”" (expected "soldFrom must be on or before soldTo") | The page has its own message. The API returns the expected one (TC_S1_API_011 passes) |
+| TC_S1_API_012 | No sale is found on the UTC date of the sale (expected 1) | The app filters by Sri Lanka day, the test case says UTC day. The two dates differ only between 00:00 and 05:30 Sri Lanka time, so the test fails only when run in that time |
+
 ### 224164H
 | Module | Test cases | Automated |
 |---|---|---|

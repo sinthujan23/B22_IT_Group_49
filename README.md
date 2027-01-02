@@ -11,7 +11,7 @@ Each section is automated on its own branch and merged into `main` when it is fi
 | Branch | Section | Owner | Status |
 |---|---|---|---|
 | `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Merged into `main` |
-| `section1/<index>-automation` | Section 1 – Sales | 225096H | – |
+| `section1/225096H-automation` | Section 1 – Sales | 225096H | Not merged yet |
 | `section2/224158T-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | 224158T | Merged into `main` |
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
 | `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
@@ -26,17 +26,18 @@ Each section adds its own part below, in the same layout: members, test cases, r
 ### Results
 | Member | Test cases | Automated | Result |
 |---|---|---|---|
-| 225096H | TC_S1_API_001-015, TC_S1_UI_001-015 (Sales) | – | *to be added by 225096H* |
+| 225096H | TC_S1_API_001-015, TC_S1_UI_001-015 (Sales) | 30 | 28 passing, 2 failing (see below) |
 | 224164H | TC_S1_API_016-030, TC_S1_UI_016-030 (Buy Plant, My Purchases) | 30 | 22 passing, 8 failing (defects) |
 
 ### Test cases by module
-| Module | 224164H |
-|---|---|
-| Buy Plant | API 016-024 · UI 016-025 |
-| My Purchases | API 025-030 · UI 026-030 |
+| Module | 225096H | 224164H |
+|---|---|---|
+| Sales | API 001-015 · UI 001-015 | – |
+| Buy Plant | – | API 016-024 · UI 016-025 |
+| My Purchases | – | API 025-030 · UI 026-030 |
 
 ### Failing tests (defects found in Task 3)
-These 8 tests fail because the app has a defect, not because of the tests.
+These 8 tests of 224164H fail because the app has a defect, not because of the tests.
 Each one is tagged with its defect ID (for example `@BUG-002`).
 
 | Test case | What goes wrong | Defect |
@@ -47,10 +48,18 @@ Each one is tagged with its defect ID (for example `@BUG-002`).
 | TC_S1_UI_028 | My Purchases shows the purchase time in UTC, not Sri Lanka time | BUG-005 (225096H's report) |
 | TC_S1_UI_027 | A newly registered Client cannot log in | BUG-03 (Section 3 report) |
 
+These 2 Sales tests of 225096H fail because the app does not match the written test case. They have no defect ID:
+
+| Test case | Expected in the test case | What the app does |
+|---|---|---|
+| TC_S1_UI_005 | The message "soldFrom must be on or before soldTo" | The page shows "“Sold to” must be on or after “Sold from”" |
+| TC_S1_API_012 | The sold date filter uses UTC days | The filter uses Sri Lanka days, so the test fails when run between 00:00 and 05:30 Sri Lanka time |
+
 ### Run Section 1
 ```bash
 npm install                    # first time only
 npm run test:section1          # all Section 1 tests
+npm run test:225096H           # only the tests of 225096H (30)
 npm run test:224164H           # only the tests of 224164H (30)
 npm run test:allure:section1   # run Section 1 and build the Allure report
 npm run allure:open            # open the Allure report
