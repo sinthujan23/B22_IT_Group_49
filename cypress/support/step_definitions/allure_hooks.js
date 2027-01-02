@@ -12,7 +12,8 @@ const FEATURES = {
   Dashboard: "Dashboard",
 };
 
-Before(({ pickle }) => {
+// Section 1 scenarios (tag @section1) are labelled by section1_allure_hooks_224164H.js instead.
+Before({ tags: "not @section1" }, ({ pickle }) => {
   const tags = pickle.tags.map((t) => t.name.replace(/^@/, ""));
   const layer = tags.includes("UI") ? "UI" : tags.includes("API") ? "API" : null;
   const featureTag = tags.find((t) => t in FEATURES);
