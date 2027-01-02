@@ -10,7 +10,8 @@ Each section is automated on its own branch and merged into `main` when it is fi
 
 | Branch | Section | Owner | Status |
 |---|---|---|---|
-| `section1/<index>-automation` | Section 1 – Sales, Buy, My Purchases | – | – |
+| `section1/224164H-automation` | Section 1 – Buy Plant, My Purchases | 224164H | Pull request to `main` |
+| `section1/<index>-automation` | Section 1 – Sales | 225096H | – |
 | `section2/<index>-automation` | Section 2 – Plant Management, Plant Catalog, Plant Details | – | – |
 | `section3/225063F-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225063F | Merged into `main` |
 | `section3/225105M-automation` | Section 3 – Category Management, User Management, Registration, Dashboard | 225105M | Merged into `main` |
@@ -20,7 +21,43 @@ Each section adds its own part below, in the same layout: members, test cases, r
 ---
 
 ## Section 1 – Sales, Buy, My Purchases
-*To be added by the Section 1 members (same layout as Section 3).*
+**Members:** 225096H, 224164H · **Test cases:** Section 1 test case sheet (Task 1)
+
+### Results
+| Member | Test cases | Automated | Result |
+|---|---|---|---|
+| 225096H | TC_S1_API_001-015, TC_S1_UI_001-015 (Sales) | – | *to be added by 225096H* |
+| 224164H | TC_S1_API_016-030, TC_S1_UI_016-030 (Buy Plant, My Purchases) | 30 | 22 passing, 8 failing (defects) |
+
+### Test cases by module
+| Module | 224164H |
+|---|---|
+| Buy Plant | API 016-024 · UI 016-025 |
+| My Purchases | API 025-030 · UI 026-030 |
+
+### Failing tests (defects found in Task 3)
+These 8 tests fail because the app has a defect, not because of the tests.
+Each one is tagged with its defect ID (for example `@BUG-002`).
+
+| Test case | What goes wrong | Defect |
+|---|---|---|
+| TC_S1_API_019, TC_S1_API_029, TC_S1_API_030, TC_S1_UI_018 | A Client purchase does not reduce the plant's stock | BUG-002 |
+| TC_S1_API_026, TC_S1_UI_027 | My Purchases shows other Clients' purchases | BUG-001 |
+| TC_S1_UI_021 | Quantity 0 shows "Quantity must be at least 1" | BUG-003 |
+| TC_S1_UI_028 | My Purchases shows the purchase time in UTC, not Sri Lanka time | BUG-005 (225096H's report) |
+| TC_S1_UI_027 | A newly registered Client cannot log in | BUG-03 (Section 3 report) |
+
+### Run Section 1
+```bash
+npm install                    # first time only
+npm run test:section1          # all Section 1 tests
+npm run test:224164H           # only the tests of 224164H (30)
+npm run test:allure:section1   # run Section 1 and build the Allure report
+npm run allure:open            # open the Allure report
+```
+TC_S1_API_026 needs a second Client account, created once when the app starts.
+Full details (setup, accounts, project structure, how the tests are written):
+[docs/SECTION1.md](docs/SECTION1.md)
 
 ## Section 2 – Plant Management, Plant Catalog, Plant Details
 *To be added by the Section 2 members (same layout as Section 3).*

@@ -11,10 +11,15 @@
     "test:registration": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/registration/*.feature\"",
     "test:dashboard": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/dashboard/*.feature\"",
     "test:225105M": "cypress run --browser chrome --spec \"cypress/e2e/features/section3/**/*_225105M.feature\"",
+    "test:section1": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/**/*.feature\"",
+    "test:buy-plant": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/buy-plant/*.feature\"",
+    "test:my-purchases": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/my-purchases/*.feature\"",
+    "test:224164H": "cypress run --browser chrome --spec \"cypress/e2e/features/section1/**/*_224164H.feature\"",
     "allure:clean": "rm -rf allure-results allure-report",
     "allure:generate": "allure generate allure-results --clean",
     "allure:open": "allure open allure-report",
-    "test:allure": "npm run allure:clean && npm run test:section3; npm run allure:generate"
+    "test:allure": "npm run allure:clean && npm run test:section3; npm run allure:generate",
+    "test:allure:section1": "npm run allure:clean && npm run test:section1; npm run allure:generate"
   },
   "author": "225063F, 225105M",
   "license": "UNLICENSED",
