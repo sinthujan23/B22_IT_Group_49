@@ -3,7 +3,7 @@
 Group assignment for **IS4600 IT Quality Assurance** – Group **49**.
 Test automation of the **QA Training App** (plant store: Admin App, Client App and API) against **SRS v2.2**.
 
-**Framework:** Cucumber (Gherkin) + Cypress, with Allure reports
+**Framework:** Cucumber (Gherkin) + Cypress, with Allure reports, run automatically by Jenkins
 
 ## Branches
 Each section is automated on its own branch and merged into `main` when it is finished.
@@ -142,3 +142,15 @@ Full details (setup, database settings, project structure, how the tests are wri
 ## Running the tests
 1. Start the QA Training App (`java -jar qa-training-app.jar`) so it runs at `http://localhost:8080`.
 2. Run `npm install`, then `npm test` (headless Chrome). Without Chrome: `npx cypress run --browser edge`.
+
+## Jenkins (CI) with Allure Report
+Jenkins runs the tests automatically, so nobody has to type the commands. When code is pushed to GitHub,
+Jenkins starts the app, runs the tests and shows the **Allure Report** on the build page.
+Use **Build with Parameters** to run all sections or only one.
+
+```bash
+brew install jenkins-lts                        # once
+cp jenkins/local.env.example jenkins/local.env  # once, then edit it
+./jenkins/start-jenkins.sh                      # starts Jenkins on http://localhost:8090
+```
+Full details (pipeline steps, settings, build colours): [docs/JENKINS.md](docs/JENKINS.md)

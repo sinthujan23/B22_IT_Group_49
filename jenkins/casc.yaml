@@ -1,0 +1,62 @@
+# Jenkins Configuration as Code: read by Jenkins on start (see jenkins/start-jenkins.sh).
+# ${...} values come from jenkins/local.env.
+jenkins:
+  systemMessage: "IS4600 Group 49 - Cucumber + Cypress tests with Allure Report"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_USER:-admin}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "PATH+NODE"
+            value: "${NODE_BIN}"
+          - key: "DB_PORT"
+            value: "${DB_PORT:-3306}"
+          - key: "APP_JAR"
+            value: "${APP_JAR:-}"
+          - key: "APP_JAVA"
+            value: "${APP_JAVA:-java}"
+          - key: "APP_ARGS"
+            value: "${APP_ARGS:-}"
+
+unclassified:
+  location:
+    url: "http://localhost:${JENKINS_PORT:-8090}/"
+
+tool:
+  allure:
+    installations:
+      - name: "allure"
+        home: "${ALLURE_HOME}"   # downloaded by jenkins/start-jenkins.sh
+
+jobs:
+  - script: >
+      pipelineJob('${JENKINS_JOB_NAME:-IS4600-Group49}') {
+        description('IS4600 Group 49: Cucumber + Cypress tests of the QA Training App, with Allure Report. Build with Parameters lets you run one section.')
+        properties {
+          pipelineTriggers {
+            triggers {
+              pollSCM { scmpoll_spec('H/5 * * * *') }
+            }
+          }
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('*/${REPO_BRANCH}')
+              }
+            }
+            scriptPath('Jenkinsfile')
+            lightweight(true)
+          }
+        }
+      }
